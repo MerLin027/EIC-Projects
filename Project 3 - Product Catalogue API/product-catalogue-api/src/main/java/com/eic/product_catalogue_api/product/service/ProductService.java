@@ -23,9 +23,11 @@ public class ProductService
     private final ProductMapper mapper;
     //
     @Transactional
-    public ProductResponse create(ProductRequest request)
+    public ProductResponse create(ProductRequest request) throws ResourceNotFoundException
     {
+        Category category = findCategoryById(request.categoryId());
         Product product = mapper.toEntity(request);
+        product.setCategory(category);
         return  mapper.toResponse(productRepository.save(product));
     }
     //
@@ -55,15 +57,14 @@ public class ProductService
     {
         Product product = productRepository.findById(id).orElseThrow(() ->
                 new ResourceNotFoundException("Product with id "+id+" not found"));
-        Category category = findCategory(request);
+        Category category = findCategoryById(request.categoryId());
         product = mapper.updateEntity(request, product);
         product.setCategory(category);
         return mapper.toResponse(productRepository.save(product));
     }
-    private Category findCategory(ProductRequest request) throws ResourceNotFoundException
+    private Category findCategoryById(Long id) throws ResourceNotFoundException
     {
-        String name = request.category().name();
-        return categoryRepository.findByName(name).orElseThrow(() ->
-                new ResourceNotFoundException("Category "+name+" not found"));
+        return categoryRepository.findById(id).orElseThrow(() ->
+                new ResourceNotFoundException("Category with id "+id+" not found"));
     }
 }
