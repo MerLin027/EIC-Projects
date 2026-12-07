@@ -34,7 +34,7 @@ public class AuthService
     {
         MyUser user  = mapper.toEntity(request);
         String email = user.getEmail().trim().toLowerCase();
-        if(repository.existsByEmail(user.getEmail()))
+        if(repository.existsByEmail(email))
             throw new DuplicateResourceException("Email " + email + " already exists");
         user.setPassword(encoder.encode(request.password()));
         return mapper.toRegisterResponse(repository.save(user));
