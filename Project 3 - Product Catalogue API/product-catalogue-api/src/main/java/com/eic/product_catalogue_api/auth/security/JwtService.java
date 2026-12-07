@@ -17,8 +17,7 @@ import java.util.Date;
 public class JwtService
 {
     private final SecretKey secretKey;
-    private final Long expirationMs;
-    private final Long now = System.currentTimeMillis();
+    private final long expirationMs;
     private static final String ISSUER = "PRODUCT_CATALOGUE_API";
     //
     public JwtService(@Value("${jwt.secret}") String secret,
@@ -31,6 +30,7 @@ public class JwtService
     //
     public String generateToken(String username)
     {
+        long now = System.currentTimeMillis();
         return Jwts.builder()
                 .subject(username)
                 .issuer(ISSUER)
