@@ -4,6 +4,7 @@ import com.eic.product_catalogue_api.product.dto.ProductRequest;
 import com.eic.product_catalogue_api.product.dto.ProductResponse;
 import com.eic.product_catalogue_api.product.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/products")
 @RequiredArgsConstructor
 @Tag(name = "Products")
+@SecurityRequirement(name = "bearerAuth")
 public class ProductController
 {
     private final ProductService service;

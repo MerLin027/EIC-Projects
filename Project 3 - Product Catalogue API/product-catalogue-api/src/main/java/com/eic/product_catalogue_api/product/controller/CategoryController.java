@@ -4,6 +4,7 @@ import com.eic.product_catalogue_api.product.dto.CategoryRequest;
 import com.eic.product_catalogue_api.product.dto.CategoryResponse;
 import com.eic.product_catalogue_api.product.service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.List;
 @RequestMapping("/categories")
 @RequiredArgsConstructor
 @Tag(name = "Categories")
+@SecurityRequirement(name = "bearerAuth")
 public class CategoryController
 {
     private final CategoryService service;
