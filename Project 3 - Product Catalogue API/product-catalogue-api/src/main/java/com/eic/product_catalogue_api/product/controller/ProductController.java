@@ -1,13 +1,16 @@
 package com.eic.product_catalogue_api.product.controller;
 
+import com.eic.product_catalogue_api.product.dto.ProductFilterRequest;
 import com.eic.product_catalogue_api.product.dto.ProductRequest;
 import com.eic.product_catalogue_api.product.dto.ProductResponse;
+import com.eic.product_catalogue_api.product.dto.ProductSearchRequest;
 import com.eic.product_catalogue_api.product.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
@@ -67,22 +70,19 @@ public class ProductController
     }
     // GET /products/search?name=phone
     @GetMapping("/search")
-    @Operation(summary = "Searches products by name (partial, case-insensitive)")
-    ResponseEntity <PagedModel<ProductResponse>> searchProducts(@RequestParam String name,
-                                                               @PageableDefault(size = 3, sort = "id")
-                                                               Pageable pageable)
+    @Operation(summary = "Searches products by name")
+    public ResponseEntity <PagedModel<ProductResponse>> searchProducts(@Valid @ParameterObject ProductSearchRequest request,
+                                                                      @PageableDefault(size = 3, sort = "id") Pageable pageable)
     {
-        return ResponseEntity.ok(new PagedModel<>(service.search(name, pageable)));
+        return ResponseEntity.ok(new PagedModel<>(service.search(request.name(), pageable)));
     }
     // GET /products/filter?categoryId=1&minPrice=100&maxPrice=500
     @GetMapping("/filter")
     @Operation(summary = "Filters products by category and/or price range")
-    ResponseEntity <PagedModel<ProductResponse>> filterProducts(@RequestParam(required = false) Long categoryId,
-                                                               @RequestParam(required = false) BigDecimal minPrice,
-                                                               @RequestParam(required = false) BigDecimal maxPrice,
-                                                               @PageableDefault(size = 3, sort = "id")
-                                                               Pageable pageable)
+    public ResponseEntity <PagedModel<ProductResponse>> filterProducts(@Valid @ParameterObject ProductFilterRequest filter,
+                                                                      @PageableDefault(size = 3, sort = "id") Pageable pageable)
     {
-        return ResponseEntity.ok(new PagedModel<>(service.filter(categoryId, minPrice, maxPrice, pageable)));
+        return ResponseEntity.ok(new PagedModel<>(
+                service.filter(filter.categoryId(), filter.minPrice(), filter.maxPrice(), pageable)));
     }
 }

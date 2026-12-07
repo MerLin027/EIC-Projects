@@ -2,8 +2,6 @@ package com.eic.product_catalogue_api.product.exception;
 
 import com.eic.product_catalogue_api.product.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
@@ -17,7 +15,6 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -60,6 +57,19 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity <ErrorResponse> handleInvalidRequest(InvalidRequestException e, HttpServletRequest request)
+    {
+        // Thrown by the service for rules that involve more than one value, e.g. minPrice > maxPrice
+        ErrorResponse response = new ErrorResponse
+                (LocalDateTime.now(),
+                        400,
+                        "Bad Request",
+                        e.getMessage(),
+                        request.getRequestURI(),
+                        null);
+        return ResponseEntity.badRequest().body(response);
+    }
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity <ErrorResponse> handleInvalidJsonFormat(HttpMessageNotReadableException e, HttpServletRequest request)
     {
@@ -91,31 +101,21 @@ public class GlobalExceptionHandler
     {
         Map<String, String> details = new LinkedHashMap<>();
         for (FieldError error : e.getBindingResult().getFieldErrors())
-            details.putIfAbsent(error.getField(), error.getDefaultMessage());
+        {
+            // isBindingFailure() -> true when the value couldn't even be converted (e.g. minPrice=abc),
+            // so we show a short message instead of Spring's long conversion text
+            String message = error.isBindingFailure()
+                    ? "Invalid value '" + error.getRejectedValue() + "'"
+                    : error.getDefaultMessage();
+            details.putIfAbsent(error.getField(), message);
+        }
         // When @Valid runs, the rules that fail are stored and Spring throws this Exception
+        // It covers request bodies (JSON) and DTOs bound from query parameters
         // BindingResult -> Spring's complete report of the validation run
         // getFieldErrors() -> List of FieldErrors, one per failed rule
         // getField() -> field name (a nested field shows up as "category.name")
         // getDefaultMessage() -> message from our validation tags
         // putIfAbsent -> if one field fails two rules, we keep only the first message
-        ErrorResponse response = new ErrorResponse
-                (LocalDateTime.now(),
-                        400,
-                        "Bad Request",
-                        "Request Validation Failed",
-                        request.getRequestURI(),
-                        details);
-        return ResponseEntity.badRequest().body(response);
-    }
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity <ErrorResponse> handleRequestParamValidation(ConstraintViolationException e,
-                                                                       HttpServletRequest request)
-    {
-        // Thrown when a constraint on a @RequestParam / @PathVariable fails, e.g. ?minPrice=-5
-        // Needs @Validated on the controller class, otherwise those annotations are not checked
-        Map <String, String> details = new LinkedHashMap <> ();
-        for (ConstraintViolation<?> violation : e.getConstraintViolations())
-            details.putIfAbsent(violation.getPropertyPath().toString(), violation.getMessage());
         ErrorResponse response = new ErrorResponse
                 (LocalDateTime.now(),
                         400,
