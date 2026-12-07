@@ -14,6 +14,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 @Service
 @RequiredArgsConstructor
 public class ProductService
@@ -32,7 +34,7 @@ public class ProductService
     }
     //
     @Transactional(readOnly = true)
-    public Page<ProductResponse> findAll(Pageable pageable)
+    public Page <ProductResponse> findAll(Pageable pageable)
     {
         return productRepository.findAll(pageable).map(mapper::toResponse);
     }
@@ -66,5 +68,20 @@ public class ProductService
     {
         return categoryRepository.findById(id).orElseThrow(() ->
                 new ResourceNotFoundException("Category with id "+id+" not found"));
+    }
+    //
+    @Transactional(readOnly = true)
+    public Page <ProductResponse> search(String name, Pageable pageable)
+    {
+        return productRepository.findByNameContainingIgnoreCase(name, pageable)
+                .map(mapper::toResponse);
+    }
+    //
+    @Transactional(readOnly = true)
+    public Page <ProductResponse> filter(Long categoryId, BigDecimal minPrice, BigDecimal maxPrice,
+                                        Pageable pageable)
+    {
+        return productRepository.filterProducts(categoryId, minPrice, maxPrice, pageable)
+                .map(mapper::toResponse);
     }
 }

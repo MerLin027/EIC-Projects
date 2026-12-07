@@ -15,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+
 @RestController
 @RequestMapping("/products")
 @RequiredArgsConstructor
@@ -62,5 +64,25 @@ public class ProductController
     {
         ProductResponse response = service.updateById(id, request);
         return   ResponseEntity.ok().body(response);
+    }
+    // GET /products/search?name=phone
+    @GetMapping("/search")
+    @Operation(summary = "Searches products by name (partial, case-insensitive)")
+    ResponseEntity <PagedModel<ProductResponse>> searchProducts(@RequestParam String name,
+                                                               @PageableDefault(size = 3, sort = "id")
+                                                               Pageable pageable)
+    {
+        return ResponseEntity.ok(new PagedModel<>(service.search(name, pageable)));
+    }
+    // GET /products/filter?categoryId=1&minPrice=100&maxPrice=500
+    @GetMapping("/filter")
+    @Operation(summary = "Filters products by category and/or price range")
+    ResponseEntity <PagedModel<ProductResponse>> filterProducts(@RequestParam(required = false) Long categoryId,
+                                                               @RequestParam(required = false) BigDecimal minPrice,
+                                                               @RequestParam(required = false) BigDecimal maxPrice,
+                                                               @PageableDefault(size = 3, sort = "id")
+                                                               Pageable pageable)
+    {
+        return ResponseEntity.ok(new PagedModel<>(service.filter(categoryId, minPrice, maxPrice, pageable)));
     }
 }
