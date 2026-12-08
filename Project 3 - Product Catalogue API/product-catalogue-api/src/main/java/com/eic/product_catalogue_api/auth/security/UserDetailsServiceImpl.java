@@ -3,7 +3,6 @@ package com.eic.product_catalogue_api.auth.security;
 import com.eic.product_catalogue_api.auth.entity.MyUser;
 import com.eic.product_catalogue_api.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
