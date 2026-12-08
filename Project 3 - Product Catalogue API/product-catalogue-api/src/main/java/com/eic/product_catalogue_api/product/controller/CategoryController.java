@@ -18,7 +18,7 @@ import java.util.List;
 @RequestMapping("/categories")
 @RequiredArgsConstructor
 @Tag(name = "Categories")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "OpenApiConfig")
 public class CategoryController
 {
     private final CategoryService service;

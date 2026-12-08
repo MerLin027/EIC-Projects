@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/products")
 @RequiredArgsConstructor
 @Tag(name = "Products")
-@SecurityRequirement(name = "bearerAuth")
+@SecurityRequirement(name = "OpenApiConfig")
 public class ProductController
 {
     private final ProductService service;
