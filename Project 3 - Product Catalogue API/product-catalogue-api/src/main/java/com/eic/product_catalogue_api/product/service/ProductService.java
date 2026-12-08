@@ -4,6 +4,7 @@ import com.eic.product_catalogue_api.product.dto.ProductRequest;
 import com.eic.product_catalogue_api.product.dto.ProductResponse;
 import com.eic.product_catalogue_api.product.entity.Category;
 import com.eic.product_catalogue_api.product.entity.Product;
+import com.eic.product_catalogue_api.product.exception.InvalidRequestException;
 import com.eic.product_catalogue_api.product.exception.ResourceNotFoundException;
 import com.eic.product_catalogue_api.product.mapper.ProductMapper;
 import com.eic.product_catalogue_api.product.repository.CategoryRepository;
@@ -79,8 +80,10 @@ public class ProductService
     //
     @Transactional(readOnly = true)
     public Page <ProductResponse> filter(Long categoryId, BigDecimal minPrice, BigDecimal maxPrice,
-                                        Pageable pageable)
+                                        Pageable pageable) throws InvalidRequestException
     {
+        if(minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0)
+            throw new InvalidRequestException("minPrice cannot be greater than maxPrice");
         return productRepository.filterProducts(categoryId, minPrice, maxPrice, pageable)
                 .map(mapper::toResponse);
     }
