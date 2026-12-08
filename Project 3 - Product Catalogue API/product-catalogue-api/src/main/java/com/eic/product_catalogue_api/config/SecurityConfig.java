@@ -14,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -22,6 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig
 {
     private final AuthenticationEntryPoint authenticationEntryPoint;
+    private final AccessDeniedHandler accessDeniedHandler;
     //
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception
@@ -34,11 +36,12 @@ public class SecurityConfig
                         .requestMatchers("/auth/register", "/auth/login").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**").permitAll()
-                        .requestMatchers("/products/**", "/categories/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**").hasRole("USER")
+                        .requestMatchers("/products/**", "/categories/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .exceptionHandling(e ->
-                        e.authenticationEntryPoint(authenticationEntryPoint))
+                .exceptionHandling(e -> e
+                                .authenticationEntryPoint(authenticationEntryPoint) // 401 - Unauthenticated
+                                .accessDeniedHandler(accessDeniedHandler)) // 403 - Unauthorized
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
