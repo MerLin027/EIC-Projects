@@ -33,6 +33,16 @@ A secured REST API combining user authentication with a searchable product catal
 - DTOs, validation, and global exception handling with a consistent JSON error format
 - Swagger/OpenAPI documentation
 
+### 4. Order Management Service — Spring Boot
+A single-service order backend with a transactional domain and a status workflow.
+
+- Create orders with multiple items; totals calculated server-side
+- Order lifecycle: `CREATED → PAID → SHIPPED → DELIVERED`, with no skipped or backward transitions
+- Payment simulation and order cancellation (while `CREATED`)
+- Get order by ID and paginated list of orders
+- DTOs, validation, and global exception handling with a consistent JSON error format
+- Swagger/OpenAPI documentation
+
 ## Tech Stack
 
 Java · Maven · Spring Boot · Spring Security · JWT · Spring Data JPA · H2/MySQL · Swagger/OpenAPI · Git
