@@ -12,6 +12,6 @@ public record OrderRequest(@NotBlank(message = "customerEmail cannot be null/emp
                            String customerEmail,
                            @NotEmpty(message = "list of order items cannot be empty")
                            @Valid
-                           List <OrderItemRequest> orderItem)
+                           List <OrderItemRequest> orderItems)
 {
 }

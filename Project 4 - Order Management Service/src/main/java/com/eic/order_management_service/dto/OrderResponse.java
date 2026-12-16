@@ -9,7 +9,7 @@ import java.util.List;
 
 public record OrderResponse(Long id,
                             String customerEmail,
-                            OrderStatus status,
+                            OrderStatus orderStatus,
                             BigDecimal totalAmount,
                             @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime createdAt,
                             @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss") LocalDateTime updatedAt,

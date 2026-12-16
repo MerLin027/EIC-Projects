@@ -26,7 +26,7 @@ public class Order
     private String customerEmail;
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus = OrderStatus.CREATED;
-    private BigDecimal totalAmount;
+    private BigDecimal totalAmount =  BigDecimal.ZERO;
     @CreationTimestamp
     private LocalDateTime createdAt;
     @UpdateTimestamp

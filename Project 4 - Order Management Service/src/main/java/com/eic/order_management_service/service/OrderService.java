@@ -1,8 +1,124 @@
 package com.eic.order_management_service.service;
 
+import com.eic.order_management_service.dto.OrderItemRequest;
+import com.eic.order_management_service.dto.OrderRequest;
+import com.eic.order_management_service.dto.OrderResponse;
+import com.eic.order_management_service.dto.UpdateOrderStatusRequest;
+import com.eic.order_management_service.entity.Order;
+import com.eic.order_management_service.entity.OrderItem;
+import com.eic.order_management_service.entity.OrderStatus;
+import com.eic.order_management_service.exception.InvalidStateTransitionException;
+import com.eic.order_management_service.exception.OrderNotFoundException;
+import com.eic.order_management_service.mapper.OrderMapper;
+import com.eic.order_management_service.repository.OrderRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class OrderService
 {
+    private final OrderRepository repository;
+    private final OrderMapper mapper;
+    //
+    @Transactional
+    public OrderResponse create(OrderRequest request)
+    {
+        Order order = mapper.toEntity(request);
+        BigDecimal total = BigDecimal.ZERO;
+        for(OrderItemRequest orderItemRequest : request.orderItems())
+        {
+            OrderItem orderItem = mapper.toEntity(orderItemRequest);
+            BigDecimal lineTotal = orderItem.getUnitPrice().multiply(BigDecimal.valueOf(orderItem.getQuantity()));
+            orderItem.setLineTotal(lineTotal);
+            order.addItem(orderItem);
+            total = total.add(lineTotal);
+        }
+        order.setTotalAmount(total);
+        return mapper.toResponse(repository.save(order));
+        // 1 - OrderRequest -> Order
+        // 2 - For each loop over List <OrderItemRequest>
+        // 3 - OrderItemRequest -> OrderItem
+        // 4 - Calculate and set lineTotal
+        // 5 - addItem does 2 things -> sets the respective Order for orderItem, adds orderItem to the order's list
+        // 6 - Calculate lineTotals from all orderItems and then set totalAmount
+        // 7 - Order -> OrderResponse
+    }
+    //
+    @Transactional(readOnly = true)
+    public Page <OrderResponse> getAll(Pageable pageable)
+    {
+        return repository.findAll(pageable).map(mapper::toResponse);
+    }
+    //
+    @Transactional(readOnly = true)
+    public OrderResponse getById(Long id) throws OrderNotFoundException
+    {
+        Order order = findOrder(id);
+        return mapper.toResponse(order);
+    }
+    //
+    @Transactional
+    public OrderResponse updateStatus(Long id, UpdateOrderStatusRequest request)
+            throws OrderNotFoundException, InvalidStateTransitionException
+    {
+        Order order = findOrder(id);
+        OrderStatus current = order.getOrderStatus();
+        OrderStatus target = request.orderStatus();
+        if(target == OrderStatus.CANCELLED)
+            throw new InvalidStateTransitionException("To cancel your order, visit /cancel");
+        if(target == OrderStatus.PAID)
+            throw new InvalidStateTransitionException("To make payment, visit /pay");
+        if(!current.canTransitionTo(target))
+        {
+            throw new InvalidStateTransitionException("Invalid state transition: " + current + " -> " + target);
+        }
+        order.setOrderStatus(target);
+        return mapper.toResponse(repository.save(order));
+    }
+    //
+    @Transactional
+    public OrderResponse updatePaymentStatus(Long id) throws OrderNotFoundException, InvalidStateTransitionException
+    {
+        Order order = findOrder(id);
+        OrderStatus current = order.getOrderStatus();
+        OrderStatus target = OrderStatus.PAID;
+        if(!current.canTransitionTo(target))
+        {
+            if(current == target)
+                throw new InvalidStateTransitionException("Payment not allowed: order is already PAID");
+            throw new InvalidStateTransitionException("Invalid state transition: " + current + " -> " + target);
+        }
+        order.setOrderStatus(target);
+        order.setReferenceId(UUID.randomUUID().toString());
+        order.setPaymentAt(LocalDateTime.now());
+        return mapper.toResponse(repository.save(order));
+    }
+    //
+    @Transactional
+    public OrderResponse cancel(Long id) throws OrderNotFoundException, InvalidStateTransitionException
+    {
+        Order order = findOrder(id);
+        OrderStatus current = order.getOrderStatus();
+        OrderStatus target = OrderStatus.CANCELLED;
+        if(!current.canTransitionTo(target))
+        {
+            throw new InvalidStateTransitionException("Invalid state transition: " + current + " -> " + target);
+        }
+        order.setOrderStatus(target);
+        return mapper.toResponse(repository.save(order));
+    }
+    //
+    private Order findOrder (Long id) throws OrderNotFoundException
+    {
+        return repository.findById(id).orElseThrow(() ->
+                new OrderNotFoundException("Order with id " + id + " not found"));
+    }
 }
