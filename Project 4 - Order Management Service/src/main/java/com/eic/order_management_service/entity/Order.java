@@ -34,11 +34,15 @@ public class Order
     @UpdateTimestamp
     private LocalDateTime updatedAt;
     @Column(name = "orderitems_id")
-    @JdbcTypeCode(SqlTypes.JSON) // MySQL has no array type, so JSON is how you store an array
+    @JdbcTypeCode(SqlTypes.JSON) 
+    // MySQL has no array type, so JSON is how you store an array
+    // It tells Hibernate "Treat this field as JSON in the DB"
+    // When saving, it converts the list into JSON text - the column type MySQL creates is JSON
+    // When loading, it reads the JSON text from the column and converts it back into a List <Long>
     private List <Long> orderItemIds = new ArrayList<>();
     //
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true) // Inverse side - mapped by "order" field in OrderItem
-    private List <OrderItem> orderItems =  new ArrayList<>(); // This field is just there for ORM purpose, the DB doesn't actually store it
+    private List <OrderItem> orderItems =  new ArrayList<>(); // This field is just there for ORM purpose, the DB doesn't actually store it physically
     //
     private String referenceId;
     private LocalDateTime paymentAt;
