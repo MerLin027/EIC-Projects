@@ -5,7 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -31,11 +33,16 @@ public class Order
     private LocalDateTime createdAt;
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+    @Column(name = "orderitems_id")
+    @JdbcTypeCode(SqlTypes.JSON) // MySQL has no array type, so JSON is how you store an array
+    private List <Long> orderItemIds = new ArrayList<>();
+    //
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true) // Inverse side - mapped by "order" field in OrderItem
-    private List <OrderItem> orderItems =  new ArrayList<>();
+    private List <OrderItem> orderItems =  new ArrayList<>(); // This field is just there for ORM purpose, the DB doesn't actually store it
     //
     private String referenceId;
     private LocalDateTime paymentAt;
+    //
     @Version
     private Long version;
     //
@@ -43,5 +50,10 @@ public class Order
     {
         item.setOrder(this);
         orderItems.add(item);
+    }
+    //
+    public void assignOrderItemId(OrderItem orderItem)
+    {
+        orderItemIds.add(orderItem.getId());
     }
 }

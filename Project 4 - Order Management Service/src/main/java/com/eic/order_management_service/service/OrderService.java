@@ -33,6 +33,8 @@ public class OrderService
     {
         Order order = mapper.toEntity(request);
         BigDecimal total = BigDecimal.ZERO;
+        // For each OrderItem, calculate lineTotal, assign order_id to the OrderItem and add the OrderItem to the list in Order
+        // Also calculate total for Order
         for(OrderItemRequest orderItemRequest : request.orderItems())
         {
             OrderItem orderItem = mapper.toEntity(orderItemRequest);
@@ -42,14 +44,24 @@ public class OrderService
             total = total.add(lineTotal);
         }
         order.setTotalAmount(total);
-        return mapper.toResponse(repository.save(order));
+        order = repository.save(order);
+        // For each OrderItem, add the OrderItem's id to the OrderItemIds list in Order
+        for(OrderItem orderItem : order.getOrderItems())
+        {
+            order.assignOrderItemId(orderItem);
+        }
+        // No need to save, Hibernate saves it automatically before commit
+        return mapper.toResponse(order);
         // 1 - OrderRequest -> Order
         // 2 - For each loop over List <OrderItemRequest>
         // 3 - OrderItemRequest -> OrderItem
         // 4 - Calculate and set lineTotal
         // 5 - addItem does 2 things -> sets the respective Order for orderItem, adds orderItem to the order's list
         // 6 - Calculate lineTotals from all orderItems and then set totalAmount
-        // 7 - Order -> OrderResponse
+        // 7 - Save the Order -> cascade saves all its OrderItems too, so the DB generates their ids
+        // 8 - For each saved OrderItem, add its id to orderItemIds in Order (ids exist only after the save)
+        // 9 - No second save needed -> Order is managed, so Hibernate's dirty checking updates the orderitems_id column before commit
+        // 10 - Order -> OrderResponse (orderItemIds is not exposed, it is only visible in the DB)
     }
     //
     @Transactional(readOnly = true)

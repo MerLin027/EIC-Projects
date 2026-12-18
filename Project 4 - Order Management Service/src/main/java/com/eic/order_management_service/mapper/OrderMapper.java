@@ -18,6 +18,7 @@ public interface OrderMapper
     @Mapping(target = "totalAmount", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "orderItemIds", ignore = true)
     @Mapping(target = "orderItems", ignore = true)
     @Mapping(target = "referenceId", ignore = true)
     @Mapping(target = "paymentAt", ignore = true)
