@@ -1,5 +1,14 @@
 package com.eic.order_management_service.entity;
 
+/**
+ * Lifecycle states of an order.
+ * <pre>
+ * CREATED -&gt; PAID -&gt; SHIPPED -&gt; DELIVERED
+ *    |
+ *    +----&gt; CANCELLED
+ * </pre>
+ * DELIVERED and CANCELLED are terminal.
+ */
 public enum OrderStatus
 {
     CREATED,
@@ -8,6 +17,10 @@ public enum OrderStatus
     DELIVERED,
     CANCELLED;
     //
+    /**
+     * Checks whether this status may move directly to {@code target}.
+     * Only single forward steps are allowed, plus CREATED to CANCELLED; skipping states or going backwards returns false.
+     */
     public boolean canTransitionTo (OrderStatus target)
     {
         return switch (this)

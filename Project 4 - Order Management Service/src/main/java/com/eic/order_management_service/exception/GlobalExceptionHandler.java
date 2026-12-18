@@ -22,6 +22,11 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Turns exceptions thrown anywhere in the app into a consistent JSON {@link ErrorResponse}
+ * with the right HTTP status, so clients never see a raw stack trace.
+ * Anything not handled specifically becomes a 500 and is logged.
+ */
 @Slf4j
 @RestControllerAdvice
 // indicates that this class advices all Controllers

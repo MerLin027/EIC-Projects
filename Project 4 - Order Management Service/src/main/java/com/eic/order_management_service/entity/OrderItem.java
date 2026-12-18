@@ -7,6 +7,10 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/**
+ * One product line in an {@link Order}, stored in {@code order_items}.
+ * {@code lineTotal} is {@code unitPrice * quantity} and is calculated by the service, never sent by the client.
+ */
 @Entity
 @Table(name = "order_items")
 @Getter

@@ -21,6 +21,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+/**
+ * Business logic for orders: creation, pricing, lookups and status changes.
+ * <p>
+ * Every status change is checked against {@link OrderStatus#canTransitionTo(OrderStatus)}.
+ * Payment and cancellation have their own methods, so {@link #updateStatus} only handles shipping and delivery.
+ */
 @Service
 @RequiredArgsConstructor
 public class OrderService
@@ -28,6 +34,13 @@ public class OrderService
     private final OrderRepository repository;
     private final OrderMapper mapper;
     //
+    /**
+     * Creates a new order in CREATED status.
+     * Each item's line total is {@code unitPrice * quantity}, and the order total is the sum of the line totals.
+     *
+     * @param request customer email and at least one item
+     * @return the saved order, with generated ids and timestamps
+     */
     @Transactional
     public OrderResponse create(OrderRequest request)
     {
@@ -77,6 +90,13 @@ public class OrderService
         return mapper.toResponse(order);
     }
     //
+    /**
+     * Moves an order to the requested status, which in practice is SHIPPED or DELIVERED.
+     *
+     * @throws OrderNotFoundException if no order has this id
+     * @throws InvalidStateTransitionException if the target is PAID or CANCELLED (they have their own endpoints),
+     *         or if the move skips a step, goes backwards, or starts from a terminal status
+     */
     @Transactional
     public OrderResponse updateStatus(Long id, UpdateOrderStatusRequest request)
             throws OrderNotFoundException, InvalidStateTransitionException
@@ -96,6 +116,13 @@ public class OrderService
         return mapper.toResponse(repository.save(order));
     }
     //
+    /**
+     * Simulates a successful payment: moves the order from CREATED to PAID and records
+     * a random UUID as the payment reference along with the payment time.
+     *
+     * @throws OrderNotFoundException if no order has this id
+     * @throws InvalidStateTransitionException if the order is not in CREATED status
+     */
     @Transactional
     public OrderResponse updatePaymentStatus(Long id) throws OrderNotFoundException, InvalidStateTransitionException
     {
@@ -114,6 +141,12 @@ public class OrderService
         return mapper.toResponse(repository.save(order));
     }
     //
+    /**
+     * Cancels an order. Only orders still in CREATED status can be cancelled.
+     *
+     * @throws OrderNotFoundException if no order has this id
+     * @throws InvalidStateTransitionException if the order is not in CREATED status
+     */
     @Transactional
     public OrderResponse cancel(Long id) throws OrderNotFoundException, InvalidStateTransitionException
     {

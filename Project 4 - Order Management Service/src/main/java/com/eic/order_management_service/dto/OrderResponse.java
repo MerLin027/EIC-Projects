@@ -7,6 +7,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Order details returned by every order endpoint.
+ * {@code referenceId} and {@code paymentAt} are null until the order has been paid.
+ */
 public record OrderResponse(Long id,
                             String customerEmail,
                             OrderStatus orderStatus,

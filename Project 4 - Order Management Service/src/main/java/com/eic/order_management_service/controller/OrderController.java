@@ -15,6 +15,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST endpoints for creating orders and moving them through their lifecycle.
+ * <p>
+ * All business rules live in {@link OrderService}; this class only maps HTTP to service calls.
+ * Errors are turned into JSON responses by the global exception handler.
+ */
 @RestController
 @RequestMapping("/orders")
 @Tag(name = "Orders")
@@ -33,6 +39,10 @@ public class OrderController
     }
 
     // GET /orders
+    /**
+     * Returns orders one page at a time.
+     * Defaults to 3 orders per page sorted by id; override with {@code ?page=&size=&sort=}.
+     */
     @GetMapping
     @Operation(summary = "Retrieves all orders")
     public ResponseEntity <PagedModel<OrderResponse>> getAllOrders(@PageableDefault(size = 3, sort = "id")
@@ -51,6 +61,10 @@ public class OrderController
     }
 
     // PATCH /orders/{id}/status
+    /**
+     * Moves an order forward to SHIPPED or DELIVERED.
+     * PAID and CANCELLED are rejected here; use {@code /pay} and {@code /cancel} instead.
+     */
     @PatchMapping("/{id}/status")
     @Operation(summary = "Updates the status of an order")
     public ResponseEntity <OrderResponse> updateOrderStatus (@PathVariable Long id,

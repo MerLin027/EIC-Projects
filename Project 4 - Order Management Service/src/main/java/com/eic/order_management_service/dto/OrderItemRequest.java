@@ -6,6 +6,9 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 
+/**
+ * One item in a create-order request. The client sends the unit price; there is no product lookup.
+ */
 public record OrderItemRequest(@NotNull(message = "productId cannot be null")
                                Long productId,
                                @NotNull(message = "quantity cannot be null")
