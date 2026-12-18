@@ -3,6 +3,7 @@ package com.eic.order_management_service.exception;
 import com.eic.order_management_service.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -189,6 +190,21 @@ public class GlobalExceptionHandler
         return  ResponseEntity.badRequest().body(response);
     }
     //
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity <ErrorResponse> handleOptimisticLockingFailure(OptimisticLockingFailureException e,
+                                                                         HttpServletRequest request)
+    {
+        // Thrown when 2 requests collide - one succeeds, other fails and throws
+        ErrorResponse response = new ErrorResponse
+                (LocalDateTime.now(),
+                        409,
+                        "Conflict",
+                        "Data was updated by another transaction, reload and try again",
+                        request.getRequestURI(),
+                        null);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    //
     @ExceptionHandler(Exception.class)
     public ResponseEntity <ErrorResponse> handleGenericException(Exception e, HttpServletRequest request)
     {
@@ -209,4 +225,5 @@ public class GlobalExceptionHandler
 // 404: order not found, and unknown URLs.
 // 400: invalid transition, bad JSON or a bad status value, validation errors, a wrong id type, and an invalid sort field.
 // 405 and 415: wrong method and wrong content type.
+// 409: Conflict
 // 500: anything unexpected, logged with a generic message to the client.

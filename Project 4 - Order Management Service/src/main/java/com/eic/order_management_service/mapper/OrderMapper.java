@@ -21,6 +21,7 @@ public interface OrderMapper
     @Mapping(target = "orderItems", ignore = true)
     @Mapping(target = "referenceId", ignore = true)
     @Mapping(target = "paymentAt", ignore = true)
+    @Mapping(target = "version", ignore = true)
     Order toEntity (OrderRequest request);
     // Order -> OrderResponse
     OrderResponse toResponse (Order order);

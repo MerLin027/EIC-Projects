@@ -36,6 +36,8 @@ public class Order
     //
     private String referenceId;
     private LocalDateTime paymentAt;
+    @Version
+    private Long version;
     //
     public void addItem(OrderItem item)
     {
