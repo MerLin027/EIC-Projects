@@ -36,6 +36,6 @@ public class AuthController
     public ResponseEntity <AuthResponse> login(@Valid @RequestBody LoginRequest request)
     {
         AuthResponse response = authService.verify(request);
-        return  ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

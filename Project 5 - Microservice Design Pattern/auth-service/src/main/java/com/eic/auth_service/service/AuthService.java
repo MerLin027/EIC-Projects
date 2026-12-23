@@ -14,6 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -46,7 +47,19 @@ public class AuthService
         Authentication authentication = authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(request.email(),request.password()));
         // If authenticate fails, it throws AuthenticationException
-        String token = jwtService.generateToken(authentication.getName());
+        String role = authentication.getAuthorities()
+                .stream()
+                .findFirst()
+                .map(GrantedAuthority::getAuthority)
+                .orElseThrow(() -> new IllegalArgumentException("Authenticated user has no role"))
+                .replaceFirst("^ROLE_", "");
+        // 1 - getAuthorities() returns the collection of the user's authorities
+        // 2 - .stream().findFirst() takes the first element and returns an optional
+        // 3 - .map(GrantedAuthority::getAuthority) turns the authority object into its text eg - "ROLE_ADMIN"
+        // 4 - orElseThrow(...) throws an exception if there's no role
+        // 5 - .replaceFirst(...) removes "ROLE_" from the start of the string
+        String token = jwtService.generateToken(authentication.getName(), role);
+        // authentication.getName() returns the logged-in user's identifier (username) -> email
         // Generates JWT using the AUTHENTICATED Email
         return new AuthResponse(
                 null,

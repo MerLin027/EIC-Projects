@@ -36,12 +36,12 @@ public class SecurityConfig
                         .requestMatchers("/auth/register", "/auth/login").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**").hasRole("USER")
-                        .requestMatchers("/products/**", "/categories/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
-                                .authenticationEntryPoint(authenticationEntryPoint) // 401 - Unauthenticated
-                                .accessDeniedHandler(accessDeniedHandler)) // 403 - Unauthorized
+                                .authenticationEntryPoint(authenticationEntryPoint)
+                                // 401 - Unauthenticated
+                                .accessDeniedHandler(accessDeniedHandler))
+                                // 403 - Unauthorized
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

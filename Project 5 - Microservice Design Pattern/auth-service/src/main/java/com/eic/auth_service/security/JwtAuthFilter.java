@@ -36,7 +36,7 @@ public class JwtAuthFilter extends OncePerRequestFilter
         //
         if(authHeader == null || !authHeader.startsWith("Bearer "))
         {
-            doFilter(request, response, filterChain);
+            filterChain.doFilter(request, response);
             // Pass to the next filter in the SecurityFilterChain
             return;
         }
