@@ -13,6 +13,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -32,9 +33,9 @@ public class OrderController
     // POST /orders
     @PostMapping
     @Operation(summary = "Creates an order")
-    public ResponseEntity <OrderResponse> createOrder (@Valid @RequestBody OrderRequest request)
+    public ResponseEntity <OrderResponse> createOrder (@Valid @RequestBody OrderRequest request, Authentication authentication)
     {
-        OrderResponse response = service.create(request);
+        OrderResponse response = service.create(request, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

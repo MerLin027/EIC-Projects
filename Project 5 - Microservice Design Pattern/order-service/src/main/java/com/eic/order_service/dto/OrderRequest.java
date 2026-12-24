@@ -7,10 +7,7 @@ import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
-public record OrderRequest(@NotBlank(message = "customerEmail cannot be null/empty/blank")
-                           @Email(message = "customerEmail has to be a proper email")
-                           String customerEmail,
-                           @NotEmpty(message = "list of order items cannot be empty")
+public record OrderRequest(@NotEmpty(message = "list of order items cannot be empty")
                            @Valid
                            List <OrderItemRequest> orderItems)
 {

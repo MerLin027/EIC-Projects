@@ -20,6 +20,7 @@ public interface OrderMapper
 {
     // OrderRequest -> Order
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "customerEmail", ignore = true)
     @Mapping(target = "orderStatus", ignore = true)
     @Mapping(target = "totalAmount", ignore = true)
     @Mapping(target = "createdAt", ignore = true)

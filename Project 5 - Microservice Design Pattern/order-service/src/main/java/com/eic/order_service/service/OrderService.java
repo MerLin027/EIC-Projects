@@ -35,16 +35,19 @@ public class OrderService
     private final OrderMapper mapper;
     //
     /**
-     * Creates a new order in CREATED status.
+     * Creates a new order in CREATED status for the logged-in user.
+     * The customer email comes from the authenticated user, not from the request body.
      * Each item's line total is {@code unitPrice * quantity}, and the order total is the sum of the line totals.
      *
-     * @param request customer email and at least one item
+     * @param request        at least one order item
+     * @param customerEmail  email of the logged-in user, taken from the token
      * @return the saved order, with generated ids and timestamps
      */
     @Transactional
-    public OrderResponse create(OrderRequest request)
+    public OrderResponse create(OrderRequest request, String customerEmail)
     {
         Order order = mapper.toEntity(request);
+        order.setCustomerEmail(customerEmail);
         BigDecimal total = BigDecimal.ZERO;
         // For each OrderItem, calculate lineTotal, assign order_id to the OrderItem and add the OrderItem to the list in Order
         // Also calculate total for Order
