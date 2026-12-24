@@ -25,16 +25,11 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
                          HttpServletResponse response,
                          AuthenticationException authException) throws IOException
     {
-        // The reason stored by JwtAuthFilter (expired / invalid / ...).
-        // Absent when no token was sent at all.
-        String message = (String) request.getAttribute(JwtAuthFilter.JWT_ERROR_ATTRIBUTE);
-        if(message == null)
-            message = "Authentication required";
-        //
+        // Reached when a request without a login hits a protected URL
         ErrorResponse body = new ErrorResponse(LocalDateTime.now(),
                 HttpStatus.UNAUTHORIZED.value(),
                 HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                message,
+                "Authentication required",
                 request.getRequestURI(),
                 null);
         //
