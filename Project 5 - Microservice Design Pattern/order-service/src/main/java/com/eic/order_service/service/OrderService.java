@@ -14,6 +14,7 @@ import com.eic.order_service.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -81,16 +82,18 @@ public class OrderService
     }
     //
     @Transactional(readOnly = true)
-    public Page <OrderResponse> getAll(Pageable pageable)
+    public Page <OrderResponse> getAll(Pageable pageable, Authentication authentication)
     {
-        return repository.findAll(pageable).map(mapper::toResponse);
+        Page<Order> orders = isAdmin(authentication)
+                ? repository.findAll(pageable)
+                : repository.findByCustomerEmail(authentication.getName(), pageable);
+        return orders.map(mapper::toResponse);
     }
     //
     @Transactional(readOnly = true)
-    public OrderResponse getById(Long id) throws OrderNotFoundException
+    public OrderResponse getById(Long id, Authentication authentication) throws OrderNotFoundException
     {
-        Order order = findOrder(id);
-        return mapper.toResponse(order);
+        return mapper.toResponse(findOwnOrder(id, authentication));
     }
     //
     /**
@@ -127,9 +130,9 @@ public class OrderService
      * @throws InvalidStateTransitionException if the order is not in CREATED status
      */
     @Transactional
-    public OrderResponse updatePaymentStatus(Long id) throws OrderNotFoundException, InvalidStateTransitionException
+    public OrderResponse updatePaymentStatus(Long id, Authentication authentication) throws OrderNotFoundException, InvalidStateTransitionException
     {
-        Order order = findOrder(id);
+        Order order = findOwnOrder(id, authentication);
         OrderStatus current = order.getOrderStatus();
         OrderStatus target = OrderStatus.PAID;
         if(!current.canTransitionTo(target))
@@ -151,15 +154,13 @@ public class OrderService
      * @throws InvalidStateTransitionException if the order is not in CREATED status
      */
     @Transactional
-    public OrderResponse cancel(Long id) throws OrderNotFoundException, InvalidStateTransitionException
+    public OrderResponse cancel(Long id, Authentication authentication) throws OrderNotFoundException, InvalidStateTransitionException
     {
-        Order order = findOrder(id);
+        Order order = findOwnOrder(id, authentication);
         OrderStatus current = order.getOrderStatus();
         OrderStatus target = OrderStatus.CANCELLED;
         if(!current.canTransitionTo(target))
-        {
             throw new InvalidStateTransitionException("Invalid state transition: " + current + " -> " + target);
-        }
         order.setOrderStatus(target);
         return mapper.toResponse(repository.save(order));
     }
@@ -168,5 +169,20 @@ public class OrderService
     {
         return repository.findById(id).orElseThrow(() ->
                 new OrderNotFoundException("Order with id " + id + " not found"));
+    }
+    //
+    private boolean isAdmin(Authentication authentication)
+    {
+        return authentication.getAuthorities()
+                .stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+    }
+    //
+    private Order findOwnOrder(Long id, Authentication authentication)
+    {
+        Order order = findOrder(id);
+        if(!isAdmin(authentication) && !order.getCustomerEmail().equals(authentication.getName()))
+            throw new OrderNotFoundException("Order with id " + id + " not found");
+        return order;
     }
 }

@@ -47,17 +47,18 @@ public class OrderController
     @GetMapping
     @Operation(summary = "Retrieves all orders")
     public ResponseEntity <PagedModel<OrderResponse>> getAllOrders(@PageableDefault(size = 3, sort = "id")
-                                                                   Pageable pageable)
+                                                                   Pageable pageable,
+                                                                   Authentication authentication)
     {
-        return ResponseEntity.ok(new PagedModel<>(service.getAll(pageable)));
+        return ResponseEntity.ok(new PagedModel<>(service.getAll(pageable, authentication)));
     }
 
     // GET /orders/{id}
     @GetMapping("/{id}")
     @Operation(summary = "Retrieves an order using its ID")
-    public ResponseEntity <OrderResponse> getOrderById (@PathVariable Long id)
+    public ResponseEntity <OrderResponse> getOrderById (@PathVariable Long id, Authentication authentication)
     {
-        OrderResponse response = service.getById(id);
+        OrderResponse response = service.getById(id, authentication);
         return ResponseEntity.ok(response);
     }
 
@@ -78,18 +79,18 @@ public class OrderController
     // POST /orders/{id}/pay
     @PostMapping("/{id}/pay")
     @Operation(summary = "Simulates payment for an order")
-    public ResponseEntity <OrderResponse> updatePaymentStatus (@PathVariable Long id)
+    public ResponseEntity <OrderResponse> updatePaymentStatus (@PathVariable Long id, Authentication authentication)
     {
-        OrderResponse response = service.updatePaymentStatus(id);
+        OrderResponse response = service.updatePaymentStatus(id, authentication);
         return ResponseEntity.ok(response);
     }
 
     // POST /orders/{id}/cancel
     @PostMapping("/{id}/cancel")
     @Operation(summary = "Cancels an order")
-    public ResponseEntity <OrderResponse> cancelOrderById (@PathVariable Long id)
+    public ResponseEntity <OrderResponse> cancelOrderById (@PathVariable Long id, Authentication authentication)
     {
-        OrderResponse response = service.cancel(id);
+        OrderResponse response = service.cancel(id, authentication);
         return ResponseEntity.ok(response);
     }
 }
