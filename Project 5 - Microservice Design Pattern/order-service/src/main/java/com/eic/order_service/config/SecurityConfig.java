@@ -34,8 +34,8 @@ public class SecurityConfig
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_URLS).permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/orders/*/status").hasRole(ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/orders/**").hasRole(USER)
+                        .requestMatchers(HttpMethod.PATCH, "/api/*/orders/*/status").hasRole(ADMIN)
+                        .requestMatchers("/api/*/orders/**").hasRole(USER)
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                                 .authenticationEntryPoint(authenticationEntryPoint) // 401 - Unauthenticated

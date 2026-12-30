@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
  * Errors are turned into JSON responses by the global exception handler.
  */
 @RestController
-@RequestMapping("/orders")
+@RequestMapping(value = "/orders", version = "1")
 @Tag(name = "Orders")
 @RequiredArgsConstructor
 public class OrderController

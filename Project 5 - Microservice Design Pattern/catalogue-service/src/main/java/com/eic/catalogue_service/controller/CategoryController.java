@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/categories")
+@RequestMapping(value = "/categories", version = "1")
 @RequiredArgsConstructor
 @Tag(name = "Categories")
 @SecurityRequirement(name = "OpenApiConfig")

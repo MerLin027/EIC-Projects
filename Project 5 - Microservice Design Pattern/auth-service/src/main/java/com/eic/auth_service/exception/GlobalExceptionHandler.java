@@ -11,6 +11,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.accept.InvalidApiVersionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -160,6 +161,19 @@ public class GlobalExceptionHandler
                         request.getRequestURI(),
                         null);
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    @ExceptionHandler(InvalidApiVersionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidVersion(InvalidApiVersionException e, HttpServletRequest request)
+    {
+        ErrorResponse response = new ErrorResponse
+                (LocalDateTime.now(),
+                        400,
+                        "Bad Request",
+                        "Unsupported API version",
+                        request.getRequestURI(),
+                        null);
+        return ResponseEntity.badRequest().body(response);
     }
 
     @ExceptionHandler(Exception.class)

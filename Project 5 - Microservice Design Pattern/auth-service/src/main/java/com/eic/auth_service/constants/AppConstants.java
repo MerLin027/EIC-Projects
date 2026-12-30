@@ -15,11 +15,11 @@ public final class AppConstants
 
     public static final String [] PUBLIC_URLS =
             {
-                    "/auth/register",
-                    "/auth/login",
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
-                    "/error"
+                    "/error",
+                    "/api/*/auth/register",
+                    "/api/*/auth/login"
             };
 }

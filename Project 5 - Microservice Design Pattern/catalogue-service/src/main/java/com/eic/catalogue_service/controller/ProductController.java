@@ -19,7 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/products")
+@RequestMapping(value = "/products", version = "1")
 @RequiredArgsConstructor
 @Tag(name = "Products")
 @SecurityRequirement(name = "OpenApiConfig")

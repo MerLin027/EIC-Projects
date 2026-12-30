@@ -11,6 +11,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.accept.InvalidApiVersionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,6 +44,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity <ErrorResponse> handleDuplicateResources(DuplicateResourceException e, HttpServletRequest request)
     {
@@ -56,6 +58,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity <ErrorResponse> handleInvalidRequest(InvalidRequestException e, HttpServletRequest request)
     {
@@ -69,6 +72,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity <ErrorResponse> handleInvalidJsonFormat(HttpMessageNotReadableException e, HttpServletRequest request)
     {
@@ -81,6 +85,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity <ErrorResponse> handleUnsupportedRequestMethod(HttpRequestMethodNotSupportedException e,
                                                                          HttpServletRequest request)
@@ -94,6 +99,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(response);
     }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity <ErrorResponse> handleRequestFieldValidation(MethodArgumentNotValidException e,
                                                                        HttpServletRequest request)
@@ -124,6 +130,7 @@ public class GlobalExceptionHandler
                         details);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity <ErrorResponse> handleMissingRequestParam(MissingServletRequestParameterException e,
                                                                     HttpServletRequest request)
@@ -137,6 +144,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity <ErrorResponse> handleInvalidContentTypeRequest(HttpMediaTypeNotSupportedException e,
                                                                           HttpServletRequest request)
@@ -150,6 +158,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(response);
     }
+
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity <ErrorResponse> handleInvalidPathVariable(MethodArgumentTypeMismatchException e,
                                                                     HttpServletRequest request)
@@ -163,6 +172,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity <ErrorResponse> handleUnmappedResourceRequest(NoResourceFoundException e, HttpServletRequest request)
     {
@@ -176,6 +186,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+
     @ExceptionHandler(PropertyReferenceException.class)
     public ResponseEntity <ErrorResponse> handleInvalidSortField(PropertyReferenceException e,
                                                                  HttpServletRequest request)
@@ -190,6 +201,7 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity <ErrorResponse> handlesDuplicateResourceForConcurrentRequest(DataIntegrityViolationException e,
                                                                                        HttpServletRequest request)
@@ -206,6 +218,15 @@ public class GlobalExceptionHandler
                         null);
         return ResponseEntity.badRequest().body(response);
     }
+
+    @ExceptionHandler(InvalidApiVersionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidVersion(InvalidApiVersionException e, HttpServletRequest request)
+    {
+        ErrorResponse response = new ErrorResponse(LocalDateTime.now(), 400, "Bad Request",
+                "Unsupported API version", request.getRequestURI(), null);
+        return ResponseEntity.badRequest().body(response);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity <ErrorResponse> handleGenericException(Exception e, HttpServletRequest request)
     {
