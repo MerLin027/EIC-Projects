@@ -3,38 +3,44 @@ package com.eic.auth_service.config;
 import com.eic.auth_service.entity.MyUser;
 import com.eic.auth_service.entity.Role;
 import com.eic.auth_service.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
-public class AdminSeeder implements ApplicationRunner
+public class AdminSeeder
 {
     private final UserRepository repository;
     private final PasswordEncoder encoder;
+    private final String adminName;
+    private final String adminEmail;
+    private final String adminPassword;
     //
-    @Value("${admin.name}")
-    private String adminName;
-    @Value("${admin.email}")
-    private String adminEmail;
-    @Value("${admin.password}")
-    private String adminPassword;
-    //
-    @Override
-    public void run(ApplicationArguments args) throws Exception
+    public AdminSeeder(UserRepository repository,
+                       PasswordEncoder encoder,
+                       @Value("${admin.name}") String adminName,
+                       @Value("${admin.email}") String adminEmail,
+                       @Value("${admin.password}") String adminPassword)
     {
-        // Runs once, right after the app has fully started
-        // Solves the "chicken and egg" problem: only an admin can manage the catalogue,
-        // so the system itself has to create the first admin
+        this.repository = repository;
+        this.encoder = encoder;
+        this.adminName = adminName;
+        this.adminEmail = adminEmail;
+        this.adminPassword = adminPassword;
+    }
+    // Called when Spring Boot publishes ApplicationReadyEvent, i.e. once the app has fully started
+    // Solves the "chicken and egg" problem: only an admin can manage the catalogue,
+    // so the system itself has to create the first admin
+    @EventListener(ApplicationReadyEvent.class)
+    public void seedAdmin()
+    {
         String email = adminEmail.trim().toLowerCase();
         if(repository.existsByEmail(email))
-            return; // already there, don't create a duplicate
+            return; // admin already exists, don't create a duplicate
         //
         MyUser admin = new MyUser();
         admin.setName(adminName);
