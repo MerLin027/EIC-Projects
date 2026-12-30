@@ -22,6 +22,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import static com.eic.order_service.constants.AppConstants.ADMIN;
+import static com.eic.order_service.constants.AppConstants.ROLE_PREFIX;
+
 /**
  * Business logic for orders: creation, pricing, lookups and status changes.
  * <p>
@@ -175,7 +178,7 @@ public class OrderService
     {
         return authentication.getAuthorities()
                 .stream()
-                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+                .anyMatch(authority -> (ROLE_PREFIX + ADMIN).equals(authority.getAuthority())); // "ROLE_ADMIN"
     }
     //
     private Order findOwnOrder(Long id, Authentication authentication)
