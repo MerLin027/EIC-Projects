@@ -14,12 +14,14 @@ import javax.crypto.SecretKey;
 public class JwtService
 {
     private final SecretKey secretKey;
-    private static final String ISSUER = "EINFOCHIPS";
+    private final String JWT_ISSUER;
     //
-    public JwtService(@Value("${jwt.secret}") String secret)
+    public JwtService(@Value("${jwt.secret}") String secret,
+                      @Value("${token.issuer}") String JWT_ISSUER)
     {
         this.secretKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         // returns a cryptographic key which will be used to generate the JWT
+        this.JWT_ISSUER = JWT_ISSUER;
     }
     //
     public Claims extractAllClaims(String token) throws JwtException
@@ -30,7 +32,7 @@ public class JwtService
         return Jwts.parser()
                 // Component that reads the incoming JWT
                 .verifyWith(secretKey) // Configures the verification key
-                .requireIssuer(ISSUER) // Configures the ISSUER
+                .requireIssuer(JWT_ISSUER) // Configures the ISSUER
                 .build()
                 // Builds the configured parser
                 .parseSignedClaims(token)

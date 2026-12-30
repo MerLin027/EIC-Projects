@@ -14,6 +14,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
+import static com.eic.auth_service.constants.AppConstants.AUTH_REQUIRED_MESSAGE;
+import static com.eic.auth_service.constants.AppConstants.CHAR_ENCODING;
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
@@ -29,13 +32,13 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
         ErrorResponse body = new ErrorResponse(LocalDateTime.now(),
                 HttpStatus.UNAUTHORIZED.value(),
                 HttpStatus.UNAUTHORIZED.getReasonPhrase(),
-                "Authentication required",
+                AUTH_REQUIRED_MESSAGE,
                 request.getRequestURI(),
                 null);
         //
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding(CHAR_ENCODING);
         jsonMapper.writeValue(response.getOutputStream(), body);
     }
 }

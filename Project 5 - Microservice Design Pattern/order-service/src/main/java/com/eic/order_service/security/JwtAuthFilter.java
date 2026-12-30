@@ -1,6 +1,5 @@
 package com.eic.order_service.security;
 
-import com.eic.order_service.security.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -19,11 +18,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+import static com.eic.order_service.constants.AppConstants.*;
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter
 {
-    public static final String JWT_ERROR_ATTRIBUTE = "jwt.error";
     private final JwtService jwtService;
     //
     @Override
@@ -33,7 +33,7 @@ public class JwtAuthFilter extends OncePerRequestFilter
     {
         String authHeader = request.getHeader("Authorization");
         //
-        if(authHeader == null || !authHeader.startsWith("Bearer "))
+        if(authHeader == null || !authHeader.startsWith(BEARER_PREFIX))
         {
             filterChain.doFilter(request, response);
             // Pass to the next filter in the SecurityFilterChain
@@ -44,7 +44,7 @@ public class JwtAuthFilter extends OncePerRequestFilter
         //
         if(token.isEmpty())
         {
-            request.setAttribute(JWT_ERROR_ATTRIBUTE, "Token is missing");
+            request.setAttribute(JWT_ERROR_ATTRIBUTE, TOKEN_MISSING_MESSAGE);
             filterChain.doFilter(request, response);
             return;
         }
@@ -53,15 +53,15 @@ public class JwtAuthFilter extends OncePerRequestFilter
         {
             Claims claims = jwtService.extractAllClaims(token);// Validates the JWT and extracts the payload (claims)
             String username = claims.getSubject(); // Extracts subject (username)
-            String role = claims.get("role", String.class);// Second argument tells JJWT what type to convert to
+            String role = claims.get(ROLE_CLAIM, String.class);// Second argument tells JJWT what type to convert to
             //
             if(username == null || role == null || role.isBlank())
             {
-                request.setAttribute(JWT_ERROR_ATTRIBUTE, "Token is invalid");
+                request.setAttribute(JWT_ERROR_ATTRIBUTE, TOKEN_INVALID_MESSAGE);
             }
             else if(SecurityContextHolder.getContext().getAuthentication() == null)
             {
-                List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_"+role));
+                List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(ROLE_PREFIX + role));
                 // "ADMIN" in the token -> "ROLE_ADMIN", which is what hasRole("ADMIN") looks for
 
                 UsernamePasswordAuthenticationToken authToken =
@@ -78,11 +78,11 @@ public class JwtAuthFilter extends OncePerRequestFilter
         }
         catch(ExpiredJwtException e)
         {
-            request.setAttribute(JWT_ERROR_ATTRIBUTE, "Token has expired");
+            request.setAttribute(JWT_ERROR_ATTRIBUTE, TOKEN_EXPIRED_MESSAGE);
         }
         catch(JwtException | IllegalArgumentException e)
         {
-            request.setAttribute(JWT_ERROR_ATTRIBUTE, "Token is invalid");
+            request.setAttribute(JWT_ERROR_ATTRIBUTE, TOKEN_INVALID_MESSAGE);
         }
         filterChain.doFilter(request, response); // Pass to the next filter in the SecurityFilterChain
     }

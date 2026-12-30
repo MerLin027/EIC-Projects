@@ -15,6 +15,9 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
+import static com.eic.auth_service.constants.AppConstants.CHAR_ENCODING;
+import static com.eic.auth_service.constants.AppConstants.FORBIDDEN_MESSAGE;
+
 @Component
 @RequiredArgsConstructor
 public class JwtAccessDeniedHandler implements AccessDeniedHandler
@@ -25,16 +28,16 @@ public class JwtAccessDeniedHandler implements AccessDeniedHandler
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException)
             throws IOException, ServletException
     {
-        // Called when the user IS authenticated (valid token) but lacks the required role
+        // Called when the user IS authenticated (valid token) but lacks the required ROLE_CLAIM
         ErrorResponse body = new ErrorResponse(LocalDateTime.now(),
                 HttpStatus.FORBIDDEN.value(), // status - 403
                 HttpStatus.FORBIDDEN.getReasonPhrase(), // error - "Forbidden"
-                "You do not have permission to perform this action", // message
+                FORBIDDEN_MESSAGE, // message
                 request.getRequestURI(),
                 null); // no field details
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding(CHAR_ENCODING);
         jsonMapper.writeValue(response.getOutputStream(), body);
         // No ResponseEntity, hence we need to manually configure the response
     }

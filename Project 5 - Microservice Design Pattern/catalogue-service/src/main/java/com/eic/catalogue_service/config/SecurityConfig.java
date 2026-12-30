@@ -15,6 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import static com.eic.catalogue_service.constants.AppConstants.*;
+
 @Configuration
 @EnableWebSecurity // turns on Spring Security's web support and lets us configure it
 @RequiredArgsConstructor
@@ -31,10 +33,9 @@ public class SecurityConfig
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**").hasRole("USER")
-                        .requestMatchers("/products/**", "/categories/**").hasRole("ADMIN")
+                        .requestMatchers(PUBLIC_URLS).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/products/**", "/categories/**").hasRole(USER)
+                        .requestMatchers("/products/**", "/categories/**").hasRole(ADMIN)
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                                 .authenticationEntryPoint(authenticationEntryPoint) // 401 - Unauthenticated

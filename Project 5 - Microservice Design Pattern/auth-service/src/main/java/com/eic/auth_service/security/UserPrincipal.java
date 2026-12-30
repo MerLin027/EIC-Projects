@@ -9,6 +9,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
+import static com.eic.auth_service.constants.AppConstants.ROLE_PREFIX;
+
 @RequiredArgsConstructor
 public class UserPrincipal implements UserDetails
 {
@@ -16,7 +18,7 @@ public class UserPrincipal implements UserDetails
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
+        return List.of(new SimpleGrantedAuthority(ROLE_PREFIX + user.getRole().name()));
     }
 
     // Return type is Collection as a user can have multiple roles/permissions/authorities.

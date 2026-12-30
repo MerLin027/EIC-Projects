@@ -8,7 +8,6 @@ import com.eic.auth_service.exception.DuplicateResourceException;
 import com.eic.auth_service.mapper.AuthMapper;
 import com.eic.auth_service.repository.UserRepository;
 import com.eic.auth_service.security.JwtService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,8 +17,10 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import static com.eic.auth_service.constants.AppConstants.ROLE_PREFIX;
+import static com.eic.auth_service.constants.AppConstants.TOKEN_TYPE;
+
 @Service
-@RequiredArgsConstructor
 public class AuthService
 {
     private final UserRepository repository;
@@ -27,9 +28,19 @@ public class AuthService
     private final PasswordEncoder encoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    @Value("${jwt.expiration-ms}")
-    private Long expirationTime;
-
+    private final Long expirationTime;
+    //
+    public AuthService(UserRepository repository, AuthMapper mapper, PasswordEncoder encoder,
+                       AuthenticationManager authenticationManager, JwtService jwtService,
+                       @Value("${jwt.expiration-ms}") Long expirationTime)
+    {
+        this.repository = repository;
+        this.mapper = mapper;
+        this.encoder = encoder;
+        this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
+        this.expirationTime = expirationTime;
+    }
     //
     public AuthResponse create(RegisterRequest request) throws DuplicateResourceException
     {
@@ -51,12 +62,12 @@ public class AuthService
                 .stream()
                 .findFirst()
                 .map(GrantedAuthority::getAuthority)
-                .orElseThrow(() -> new IllegalArgumentException("Authenticated user has no role"))
-                .replaceFirst("^ROLE_", "");
+                .orElseThrow(() -> new IllegalArgumentException("Authenticated user has no ROLE_CLAIM"))
+                .replaceFirst("^" + ROLE_PREFIX, "");
         // 1 - getAuthorities() returns the collection of the user's authorities
         // 2 - .stream().findFirst() takes the first element and returns an optional
         // 3 - .map(GrantedAuthority::getAuthority) turns the authority object into its text eg - "ROLE_ADMIN"
-        // 4 - orElseThrow(...) throws an exception if there's no role
+        // 4 - orElseThrow(...) throws an exception if there's no ROLE_CLAIM
         // 5 - .replaceFirst(...) removes "ROLE_" from the start of the string
         String token = jwtService.generateToken(authentication.getName(), role);
         // authentication.getName() returns the logged-in user's identifier (username) -> email
@@ -66,7 +77,7 @@ public class AuthService
                 null,
                 null,
                 token,
-                "Bearer",
+                TOKEN_TYPE,
                 expirationTime);
    }
 }

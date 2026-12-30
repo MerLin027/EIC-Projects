@@ -15,6 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import static com.eic.order_service.constants.AppConstants.*;
+
 @Configuration
 @EnableWebSecurity // turns on Spring Security's web support and lets us configure it
 @RequiredArgsConstructor
@@ -31,10 +33,9 @@ public class SecurityConfig
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/orders/*/status").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/orders/**").hasRole("USER")
+                        .requestMatchers(PUBLIC_URLS).permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/orders/*/status").hasRole(ADMIN)
+                        .requestMatchers(HttpMethod.GET, "/orders/**").hasRole(USER)
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                                 .authenticationEntryPoint(authenticationEntryPoint) // 401 - Unauthenticated
@@ -47,7 +48,7 @@ public class SecurityConfig
     public RoleHierarchy roleHierarchy() // Spring finds this bean when checking hasRole(...)
     {
         return RoleHierarchyImpl.withDefaultRolePrefix() // withDefaultRolePrefix() adds "ROLE_"
-                 .role("ADMIN").implies("USER")
+                 .role(ADMIN).implies(USER)
                 .build();
     }
 }

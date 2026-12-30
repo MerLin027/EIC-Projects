@@ -14,6 +14,8 @@ import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
+import static com.eic.order_service.constants.AppConstants.*;
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
@@ -27,9 +29,9 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
     {
         // The reason stored by JwtAuthFilter (expired / invalid / ...).
         // Absent when no token was sent at all.
-        String message = (String) request.getAttribute(JwtAuthFilter.JWT_ERROR_ATTRIBUTE);
+        String message = (String) request.getAttribute(JWT_ERROR_ATTRIBUTE);
         if(message == null)
-            message = "Authentication required";
+            message = AUTH_REQUIRED_MESSAGE;
         //
         ErrorResponse body = new ErrorResponse(LocalDateTime.now(),
                 HttpStatus.UNAUTHORIZED.value(),
@@ -40,7 +42,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint
         //
         response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding(CHAR_ENCODING);
         jsonMapper.writeValue(response.getOutputStream(), body);
     }
 }
