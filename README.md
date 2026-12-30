@@ -43,9 +43,50 @@ A single-service order backend with a transactional domain and a status workflow
 - DTOs, validation, and global exception handling with a consistent JSON error format
 - Swagger/OpenAPI documentation
 
+### 5. Microservice Design Patterns — Spring Boot & Spring Cloud Config
+Projects 3 and 4 split into independent services, each with its own database and no shared code.
+
+| Service | Port | Database | Responsibility |
+|---|---|---|---|
+| `config-server` | 8888 | none | Serves configuration to the other services |
+| `auth-service` | 8081 | `auth_db` | Users, registration, login, JWT issuing |
+| `catalogue-service` | 8082 | `catalogue_db` | Categories and products |
+| `order-service` | 8083 | `order_db` | Orders, payment simulation, cancellation |
+
+- JWT issued by `auth-service` and verified independently by the other two services
+- Role-based access (`ADMIN` includes `USER`); users can access only their own orders
+- URL versioning: all endpoints are under `/api/v1`
+- Centralised configuration with Spring Cloud Config Server (native backend)
+
+**Running it**
+
+1. Create the MySQL databases `auth_db`, `catalogue_db` and `order_db`.
+2. Create a `.env` file in the Project 5 folder:
+
+   ```
+   DB_USER=
+   DB_PASSWORD=
+   JWT_SECRET=
+   JWT_ISSUER=
+   JWT_EXPIRATION=
+   ADMIN_NAME=
+   ADMIN_EMAIL=
+   ADMIN_PASSWORD=
+   ```
+
+3. Start `config-server` first, then `auth-service`, `catalogue-service` and `order-service`.
+
+Tables are recreated on every restart (`ddl-auto=create`).
+
+**Swagger UI**
+
+- Auth: `http://localhost:8081/swagger-ui.html`
+- Catalogue: `http://localhost:8082/swagger-ui.html`
+- Order: `http://localhost:8083/swagger-ui.html`
+
 ## Tech Stack
 
-Java · Maven · Spring Boot · Spring Security · JWT · Spring Data JPA · H2/MySQL · Swagger/OpenAPI · Git
+Java · Maven · Spring Boot · Spring Security · Spring Cloud Config · JWT · Spring Data JPA · H2/MySQL · Swagger/OpenAPI · Git
 
 ---
 
