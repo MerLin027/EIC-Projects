@@ -8,6 +8,9 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * A product category with a unique name, stored in the {@code categories} table.
+ */
 @Entity
 @Table(name = "categories")
 @Getter

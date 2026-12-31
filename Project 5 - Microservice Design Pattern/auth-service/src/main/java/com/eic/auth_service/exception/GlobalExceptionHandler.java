@@ -21,6 +21,11 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Turns exceptions thrown by the controllers into a consistent JSON {@link ErrorResponse}
+ * with the right HTTP status, so clients never see a raw stack trace.
+ * Anything not handled specifically becomes a 500 and is logged.
+ */
 @Slf4j
 // Generally, we would have to use try-catch for every method in the REST Controller classes, resulting in a cluttered mess
 // Which is why we're using a separate class for it

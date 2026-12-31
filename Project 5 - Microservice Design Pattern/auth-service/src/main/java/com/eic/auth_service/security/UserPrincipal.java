@@ -11,6 +11,10 @@ import java.util.List;
 
 import static com.eic.auth_service.constants.AppConstants.ROLE_PREFIX;
 
+/**
+ * Wraps a {@link MyUser} in the form Spring Security understands.
+ * Account expiry, locking and disabling are not used, so those checks always return true.
+ */
 @RequiredArgsConstructor
 public class UserPrincipal implements UserDetails
 {

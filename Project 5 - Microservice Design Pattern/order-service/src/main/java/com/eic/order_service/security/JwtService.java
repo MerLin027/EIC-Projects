@@ -10,6 +10,9 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 
+/**
+ * Verifies JWTs issued by the auth service. The secret and issuer must match the ones used there.
+ */
 @Service
 public class JwtService
 {
@@ -24,6 +27,11 @@ public class JwtService
         this.JWT_ISSUER = JWT_ISSUER;
     }
     //
+    /**
+     * Verifies the token's signature, issuer and expiry, then returns its claims.
+     *
+     * @throws JwtException if the token is expired, malformed, or not signed by us
+     */
     public Claims extractAllClaims(String token) throws JwtException
     {
         // This method asks JJWT to parse the token, verify its signature, check its expiration and THEN extract its

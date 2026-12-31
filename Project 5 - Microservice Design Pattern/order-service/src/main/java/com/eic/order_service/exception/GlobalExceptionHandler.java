@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Turns exceptions thrown anywhere in the app into a consistent JSON {@link ErrorResponse}
+ * Turns exceptions thrown by the controllers into a consistent JSON {@link ErrorResponse}
  * with the right HTTP status, so clients never see a raw stack trace.
  * Anything not handled specifically becomes a 500 and is logged.
  */

@@ -18,6 +18,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * REST endpoints for managing, searching and filtering products. Only admins can create, update or delete.
+ * <p>
+ * All business rules live in {@link ProductService}; this class only maps HTTP to service calls.
+ * List endpoints return 3 products per page sorted by id; override with {@code ?page=&size=&sort=}.
+ */
 @RestController
 @RequestMapping(value = "/products", version = "1")
 @RequiredArgsConstructor

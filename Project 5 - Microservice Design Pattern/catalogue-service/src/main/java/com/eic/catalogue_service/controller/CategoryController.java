@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * REST endpoints for creating and listing categories. Creating one is limited to admins.
+ */
 @RestController
 @RequestMapping(value = "/categories", version = "1")
 @RequiredArgsConstructor

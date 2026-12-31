@@ -17,6 +17,10 @@ import java.time.LocalDateTime;
 import static com.eic.auth_service.constants.AppConstants.AUTH_REQUIRED_MESSAGE;
 import static com.eic.auth_service.constants.AppConstants.CHAR_ENCODING;
 
+/**
+ * Writes the 401 JSON response when a request without valid authentication hits a protected URL.
+ * Needed because security errors happen before the controllers, where the global exception handler can't catch them.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint

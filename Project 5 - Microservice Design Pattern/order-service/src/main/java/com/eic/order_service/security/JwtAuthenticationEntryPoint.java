@@ -16,6 +16,10 @@ import java.time.LocalDateTime;
 
 import static com.eic.order_service.constants.AppConstants.*;
 
+/**
+ * Writes the 401 JSON response when a request without valid authentication hits a protected URL.
+ * The message says whether the token was missing, expired or invalid, based on what {@link JwtAuthFilter} recorded.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint

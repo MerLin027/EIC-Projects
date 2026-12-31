@@ -20,6 +20,12 @@ import java.util.List;
 
 import static com.eic.catalogue_service.constants.AppConstants.*;
 
+/**
+ * Reads the JWT from the {@code Authorization: Bearer} header and, if it is valid, marks the user as logged in.
+ * <p>
+ * A bad token doesn't stop the request here. The reason is stored as a request attribute and the request moves on,
+ * so public URLs keep working and {@link JwtAuthenticationEntryPoint} can explain the 401 on protected ones.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter

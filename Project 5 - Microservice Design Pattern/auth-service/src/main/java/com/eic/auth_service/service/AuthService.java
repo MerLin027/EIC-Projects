@@ -20,6 +20,9 @@ import org.springframework.stereotype.Service;
 import static com.eic.auth_service.constants.AppConstants.ROLE_PREFIX;
 import static com.eic.auth_service.constants.AppConstants.TOKEN_TYPE;
 
+/**
+ * Business logic for registering users and logging them in.
+ */
 @Service
 public class AuthService
 {
@@ -42,6 +45,12 @@ public class AuthService
         this.expirationTime = expirationTime;
     }
     //
+    /**
+     * Registers a new user with the USER role. The email is trimmed and lowercased, and the password is hashed before saving.
+     *
+     * @return the new user's id, name and email; no token, the user has to log in for that
+     * @throws DuplicateResourceException if the email is already registered
+     */
     public AuthResponse create(RegisterRequest request) throws DuplicateResourceException
     {
         MyUser user  = mapper.toEntity(request);
@@ -53,6 +62,12 @@ public class AuthService
         return mapper.toRegisterResponse(repository.save(user));
     }
     //
+    /**
+     * Checks the credentials and issues a JWT carrying the user's email and role.
+     *
+     * @return only the token, its type and its lifetime
+     * @throws AuthenticationException if the email or password is wrong
+     */
     public AuthResponse verify(LoginRequest request) throws AuthenticationException
     {
         Authentication authentication = authenticationManager

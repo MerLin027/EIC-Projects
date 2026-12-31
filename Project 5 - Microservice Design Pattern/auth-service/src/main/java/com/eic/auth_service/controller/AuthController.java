@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * REST endpoints for registering and logging in. Both are public, since callers don't have a token yet.
+ * <p>
+ * All business rules live in {@link AuthService}; this class only maps HTTP to service calls.
+ */
 @RestController
 @RequestMapping(value = "/auth", version = "1")
 @RequiredArgsConstructor

@@ -12,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Business logic for categories. Names must be unique.
+ */
 @Service
 @RequiredArgsConstructor
 public class CategoryService

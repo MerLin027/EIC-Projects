@@ -7,6 +7,11 @@ import com.eic.auth_service.entity.MyUser;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+/**
+ * Converts between auth DTOs and {@link MyUser}. MapStruct generates the implementation at compile time.
+ * <p>
+ * The password is not mapped on registration, because {@link com.eic.auth_service.service.AuthService} has to hash it first.
+ */
 @Mapper(componentModel = "spring")
 public interface AuthMapper
 {

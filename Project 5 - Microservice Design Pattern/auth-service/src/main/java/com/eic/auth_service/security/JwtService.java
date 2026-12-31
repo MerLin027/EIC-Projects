@@ -12,6 +12,10 @@ import java.util.Date;
 
 import static com.eic.auth_service.constants.AppConstants.ROLE_CLAIM;
 
+/**
+ * Creates the signed JWTs handed out at login.
+ * The other services verify them on their own, so they must use the same secret and issuer.
+ */
 @Service
 public class JwtService
 {
@@ -29,6 +33,12 @@ public class JwtService
         this.JWT_ISSUER = JWT_ISSUER;
     }
     //
+    /**
+     * Builds a signed token that expires after {@code jwt.expiration-ms}.
+     *
+     * @param username the user's email, stored as the token's subject
+     * @param role     role name without the {@code ROLE_} prefix, e.g. "ADMIN"
+     */
     public String generateToken(String username, String role)
     {
         long now = System.currentTimeMillis();

@@ -16,6 +16,10 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 
 import static com.eic.auth_service.constants.AppConstants.PUBLIC_URLS;
 
+/**
+ * Security rules for the auth service: register, login and the API docs are public, everything else needs authentication.
+ * Sessions are stateless and passwords are hashed with BCrypt.
+ */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor

@@ -5,6 +5,7 @@ import com.eic.order_service.dto.OrderResponse;
 import com.eic.order_service.dto.UpdateOrderStatusRequest;
 import com.eic.order_service.service.OrderService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(value = "/orders", version = "1")
 @Tag(name = "Orders")
 @RequiredArgsConstructor
+@SecurityRequirement(name = "OpenApiConfig")
 public class OrderController
 {
     private final OrderService service;
@@ -41,7 +43,7 @@ public class OrderController
 
     // GET /orders
     /**
-     * Returns orders one page at a time.
+     * Returns orders one page at a time: all of them for admins, only their own for other users.
      * Defaults to 3 orders per page sorted by id; override with {@code ?page=&size=&sort=}.
      */
     @GetMapping
@@ -64,7 +66,7 @@ public class OrderController
 
     // PATCH /orders/{id}/status
     /**
-     * Moves an order forward to SHIPPED or DELIVERED.
+     * Moves an order forward to SHIPPED or DELIVERED. Admins only.
      * PAID and CANCELLED are rejected here; use {@code /pay} and {@code /cancel} instead.
      */
     @PatchMapping("/{id}/status")

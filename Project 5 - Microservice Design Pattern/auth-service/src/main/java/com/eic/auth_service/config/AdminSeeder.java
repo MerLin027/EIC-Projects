@@ -10,6 +10,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+/**
+ * Creates the first admin account on startup from the {@code admin.*} properties.
+ * Does nothing if a user with that email already exists, so restarts are safe.
+ */
 @Slf4j
 @Component
 public class AdminSeeder

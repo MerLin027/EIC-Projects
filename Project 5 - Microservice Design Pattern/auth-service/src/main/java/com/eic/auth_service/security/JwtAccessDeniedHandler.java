@@ -18,6 +18,10 @@ import java.time.LocalDateTime;
 import static com.eic.auth_service.constants.AppConstants.CHAR_ENCODING;
 import static com.eic.auth_service.constants.AppConstants.FORBIDDEN_MESSAGE;
 
+/**
+ * Writes the 403 JSON response when a logged-in user lacks the role an endpoint requires.
+ * Needed because security errors happen before the controllers, where the global exception handler can't catch them.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAccessDeniedHandler implements AccessDeniedHandler

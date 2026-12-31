@@ -17,6 +17,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import static com.eic.catalogue_service.constants.AppConstants.*;
 
+/**
+ * Security rules for the catalogue: reading products and categories needs the USER role, changing them needs ADMIN.
+ * Requests are stateless and identified by {@link JwtAuthFilter}.
+ */
 @Configuration
 @EnableWebSecurity // turns on Spring Security's web support and lets us configure it
 @RequiredArgsConstructor
@@ -44,6 +48,9 @@ public class SecurityConfig
                 .build();
     }
     //
+    /**
+     * Makes ADMIN include everything USER can do, so admins pass the USER checks too.
+     */
     @Bean
     public RoleHierarchy roleHierarchy() // Spring finds this bean when checking hasRole(...)
     {

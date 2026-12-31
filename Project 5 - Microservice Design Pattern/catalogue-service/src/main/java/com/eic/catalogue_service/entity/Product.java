@@ -5,6 +5,9 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
+/**
+ * A product in the catalogue, stored in the {@code products} table. Every product belongs to one {@link Category}.
+ */
 @Entity
 @Table(name = "products")
 @Setter

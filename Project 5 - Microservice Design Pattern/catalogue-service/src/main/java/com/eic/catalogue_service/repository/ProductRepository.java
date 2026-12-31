@@ -14,6 +14,10 @@ public interface ProductRepository extends JpaRepository<Product, Long>
     // Searching
     Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
     // Filtration
+    /**
+     * Finds products matching every filter that is given. A null parameter turns that filter off,
+     * and both price limits are inclusive.
+     */
     @Query("""
             SELECT p FROM Product p
             WHERE (:categoryId IS NULL OR p.category.id = :categoryId)

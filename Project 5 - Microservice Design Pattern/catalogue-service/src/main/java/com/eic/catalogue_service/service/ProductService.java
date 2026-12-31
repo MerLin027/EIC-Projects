@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
+/**
+ * Business logic for products: create, read, update, delete, search and filter.
+ */
 @Service
 @RequiredArgsConstructor
 public class ProductService
@@ -25,6 +28,11 @@ public class ProductService
     private final CategoryRepository categoryRepository;
     private final ProductMapper mapper;
     //
+    /**
+     * Creates a product in an existing category.
+     *
+     * @throws ResourceNotFoundException if the category doesn't exist
+     */
     @Transactional
     public ProductResponse create(ProductRequest request) throws ResourceNotFoundException
     {
@@ -55,6 +63,11 @@ public class ProductService
         productRepository.deleteById(id);
     }
     //
+    /**
+     * Replaces all of a product's details, including its category, with the values in the request.
+     *
+     * @throws ResourceNotFoundException if the product or the category doesn't exist
+     */
     @Transactional
     public ProductResponse updateById(Long id, ProductRequest request) throws ResourceNotFoundException
     {
@@ -71,6 +84,9 @@ public class ProductService
                 new ResourceNotFoundException("Category with id "+id+" not found"));
     }
     //
+    /**
+     * Finds products whose name contains the given text, ignoring case.
+     */
     @Transactional(readOnly = true)
     public Page <ProductResponse> search(String name, Pageable pageable)
     {
@@ -78,6 +94,11 @@ public class ProductService
                 .map(mapper::toResponse);
     }
     //
+    /**
+     * Finds products by category and/or price range. Any filter left null is ignored.
+     *
+     * @throws InvalidRequestException if {@code minPrice} is greater than {@code maxPrice}
+     */
     @Transactional(readOnly = true)
     public Page <ProductResponse> filter(Long categoryId, BigDecimal minPrice, BigDecimal maxPrice,
                                          Pageable pageable) throws InvalidRequestException

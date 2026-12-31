@@ -84,6 +84,9 @@ public class OrderService
         // 10 - Order -> OrderResponse (orderItemIds is not exposed, it is only visible in the DB)
     }
     //
+    /**
+     * Returns one page of orders. Admins see every order; other users see only their own.
+     */
     @Transactional(readOnly = true)
     public Page <OrderResponse> getAll(Pageable pageable, Authentication authentication)
     {
@@ -129,7 +132,7 @@ public class OrderService
      * Simulates a successful payment: moves the order from CREATED to PAID and records
      * a random UUID as the payment reference along with the payment time.
      *
-     * @throws OrderNotFoundException if no order has this id
+     * @throws OrderNotFoundException if no order has this id, or it belongs to another user
      * @throws InvalidStateTransitionException if the order is not in CREATED status
      */
     @Transactional
@@ -153,7 +156,7 @@ public class OrderService
     /**
      * Cancels an order. Only orders still in CREATED status can be cancelled.
      *
-     * @throws OrderNotFoundException if no order has this id
+     * @throws OrderNotFoundException if no order has this id, or it belongs to another user
      * @throws InvalidStateTransitionException if the order is not in CREATED status
      */
     @Transactional
@@ -181,6 +184,10 @@ public class OrderService
                 .anyMatch(authority -> (ROLE_PREFIX + ADMIN).equals(authority.getAuthority())); // "ROLE_ADMIN"
     }
     //
+    /**
+     * Loads an order the caller is allowed to access: admins can access any order, other users only their own.
+     * Someone else's order is reported as not found, so users can't discover which ids exist.
+     */
     private Order findOwnOrder(Long id, Authentication authentication)
     {
         Order order = findOrder(id);

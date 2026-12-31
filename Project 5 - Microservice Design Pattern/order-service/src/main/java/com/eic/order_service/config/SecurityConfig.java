@@ -17,6 +17,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import static com.eic.order_service.constants.AppConstants.*;
 
+/**
+ * Security rules for orders: changing an order's status needs the ADMIN role, every other order endpoint needs USER.
+ * Requests are stateless and identified by {@link JwtAuthFilter}.
+ * <p>
+ * Whether a user may see a particular order is checked in {@link com.eic.order_service.service.OrderService}, not here.
+ */
 @Configuration
 @EnableWebSecurity // turns on Spring Security's web support and lets us configure it
 @RequiredArgsConstructor
@@ -44,6 +50,9 @@ public class SecurityConfig
                 .build();
     }
     //
+    /**
+     * Makes ADMIN include everything USER can do, so admins pass the USER checks too.
+     */
     @Bean
     public RoleHierarchy roleHierarchy() // Spring finds this bean when checking hasRole(...)
     {

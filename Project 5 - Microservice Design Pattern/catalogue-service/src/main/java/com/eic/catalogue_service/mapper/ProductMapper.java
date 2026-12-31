@@ -7,6 +7,12 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
+/**
+ * Converts between product DTOs and entities. MapStruct generates the implementation at compile time.
+ * <p>
+ * The category is ignored when mapping requests, because they only carry its id;
+ * {@link com.eic.catalogue_service.service.ProductService} looks it up and sets it.
+ */
 @Mapper(componentModel = "spring")
 public interface ProductMapper
 {
